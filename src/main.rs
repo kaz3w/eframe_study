@@ -1,6 +1,42 @@
 #![warn(clippy::all, rust_2018_idioms)]
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")] // hide console window on Windows in release
 
+use std::sync::Arc;
+
+/// Install Japanese fonts into the egui context.
+fn install_japanese_font(ctx: &egui::Context) {
+    let font_paths = [
+        r"C:\Windows\Fonts\meiryo.ttc",
+        r"C:\Windows\Fonts\YuGothM.ttc",
+        r"C:\Windows\Fonts\msgothic.ttc",
+    ];
+
+    let Some(bytes) = font_paths.iter().find_map(|p| std::fs::read(p).ok()) else {
+        return;
+    };
+
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "jp_font".to_owned(),
+        Arc::new(egui::FontData::from_owned(bytes)),
+    );
+
+    fonts
+        .families
+        .entry(egui::FontFamily::Proportional)
+        .or_default()
+        .insert(0, "jp_font".to_owned());
+
+    fonts
+        .families
+        .entry(egui::FontFamily::Monospace)
+        .or_default()
+        .push("jp_font".to_owned());
+
+    ctx.set_fonts(fonts);
+}
+
+
 // When compiling natively:
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
@@ -22,8 +58,11 @@ fn main() -> eframe::Result {
     eframe::run_native(
         "eframe template",
         native_options,
-        Box::new(|cc| Ok(Box::new(eframe_template::TemplateApp::new(cc)))),
-    )
+        Box::new(|cc| {
+            install_japanese_font(&cc.egui_ctx);
+            Ok(Box::new(eframe_study::TemplateApp::new(cc)))
+        }
+    ))
 }
 
 // When compiling to web using trunk:

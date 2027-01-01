@@ -2,11 +2,10 @@
 #[derive(serde::Deserialize, serde::Serialize)]
 #[serde(default)] // if we add new fields, give them default values when deserializing old state
 
-
 pub struct TemplateApp {
+    status_text: String,
     // Example stuff:
     label: String,
-
     #[serde(skip)] // This how you opt-out of serialization of a field
     value: f32,
 }
@@ -14,9 +13,9 @@ pub struct TemplateApp {
 impl Default for TemplateApp {
     fn default() -> Self {
         Self {
-            // Example stuff:
             label: "Hello World!".to_owned(),
             value: 2.7,
+            status_text: "Welcome to eframe template (egui::Panel::bottom)".to_owned(),
         }
     }
 }
@@ -26,7 +25,6 @@ impl TemplateApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         // This is also where you can customize the look and feel of egui using
         // `cc.egui_ctx.set_visuals` and `cc.egui_ctx.set_fonts`.
-
         // Load previous app state (if any).
         // Note that you must enable the `persistence` feature for this to work.
         if let Some(storage) = cc.storage {
@@ -72,7 +70,19 @@ impl eframe::App for TemplateApp {
             ui.label("egui::Panel::left()");
         });
 
-        // CENTER PANEL
+        // RIGHT Panel
+        egui::Panel::right("my_right_panel").show(ui, |ui| {
+            ui.label("egui::Panel::right()");
+        });
+
+        // STATUS Panel
+        egui::Panel::bottom("status").show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(&self.status_text);
+            });
+        });
+
+        // CENTER Panel
         egui::CentralPanel::default().show(ui, |ui| {
             // The central panel is where the majority of your content goes:
              ui.label("egui::CentralPanel()");
@@ -82,14 +92,9 @@ impl eframe::App for TemplateApp {
                 egui::warn_if_debug_build(ui);
             });
         });
-
-        // RIGHT PANEL
-        egui::Panel::right("my_right_panel").show(ui, |ui| {
-            ui.label("egui::Panel::right()");
-        });
-
     }
 }
+
 
 fn powered_by_egui_and_eframe(ui: &mut egui::Ui) {
     ui.horizontal(|ui| {
