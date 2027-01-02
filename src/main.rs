@@ -4,6 +4,7 @@
 use std::sync::Arc;
 
 /// Install Japanese fonts into the egui context.
+#[cfg(target_os = "windows")]
 fn install_japanese_font(ctx: &egui::Context) {
     let font_paths = [
         r"C:\Windows\Fonts\meiryo.ttc",
@@ -37,9 +38,45 @@ fn install_japanese_font(ctx: &egui::Context) {
 }
 
 
+#[cfg(target_os = "linux")]
+fn install_japanese_font(ctx: &egui::Context) {
+    let font_paths = [
+        "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf",
+        "/usr/share/fonts/truetype/fonts-japanese-mincho.ttf",
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    ];
+
+    let Some(bytes) = font_paths.iter().find_map(|p| std::fs::read(p).ok()) else {
+        return;
+    };
+
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "jp_font".to_owned(),
+        Arc::new(egui::FontData::from_owned(bytes)),
+    );
+
+    fonts
+        .families
+        .entry(egui::FontFamily::Proportional)
+        .or_default()
+        .insert(0, "jp_font".to_owned());
+
+    fonts
+        .families
+        .entry(egui::FontFamily::Monospace)
+        .or_default()
+        .push("jp_font".to_owned());
+
+    ctx.set_fonts(fonts);
+}
+
+
+
 // When compiling natively:
 #[cfg(not(target_arch = "wasm32"))]
 fn main() -> eframe::Result {
+
     env_logger::init(); // Log to stderr (if you run with `RUST_LOG=debug`).
 
     let native_options = eframe::NativeOptions {

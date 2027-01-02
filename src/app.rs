@@ -67,16 +67,16 @@ impl eframe::App for TemplateApp {
 
         // LEFT PANEL
         egui::Panel::left("my_left_panel").show(ui, |ui| {
-            ui.label("egui::Panel::left()");
+            ui.label("egui::Panel::left() 左");
         });
 
         // RIGHT Panel
         egui::Panel::right("my_right_panel").show(ui, |ui| {
-            ui.label("egui::Panel::right()");
+            ui.label("egui::Panel::right() 右");
         });
 
         // STATUS Panel
-        egui::Panel::bottom("status").show(ui, |ui| {
+        egui::Panel::bottom("status ステータス").show(ui, |ui| {
             ui.horizontal(|ui| {
                 ui.label(&self.status_text);
             });
@@ -85,7 +85,8 @@ impl eframe::App for TemplateApp {
         // CENTER Panel
         egui::CentralPanel::default().show(ui, |ui| {
             // The central panel is where the majority of your content goes:
-             ui.label("egui::CentralPanel()");
+
+            ui.label("egui::CentralPanel() 中央");
 
             ui.with_layout(egui::Layout::bottom_up(egui::Align::LEFT), |ui| {
                 powered_by_egui_and_eframe(ui);
