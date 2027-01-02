@@ -14,4 +14,8 @@ target_wasm
 
 # Font real package
 IPA*.zip
+IPA*/
 IBM_Plex*.zip
+IBM_Plex*/
+*.ttf
+*.ttc
